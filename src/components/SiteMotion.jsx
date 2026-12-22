@@ -28,7 +28,7 @@ function getAnimType(el) {
 }
 
 function eligible(el) {
-  if (el.closest('.kk-menu, .kk-overlay, .hero-slide, .tint, .lightbox-overlay, .foot-item ul, .kk-logo, .foot-bottom')) return false;
+  if (el.closest('.kk-menu, .kk-overlay, .hero-slide, .tint, .lightbox-overlay, .foot-item ul, .kk-logo, .foot-bottom, .film-thumbs, .film-stage')) return false;
   if (el.closest('.hero') && !el.closest('.hero-copy')) return false;
   if (el.matches('.deco') || el.closest('.deco')) return false;
   if (el.matches('small') && el.closest('figcaption, .links-row')) return false;
@@ -202,7 +202,7 @@ export default function SiteMotion() {
       pending.add(el);
       if (io) io.observe(el);
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(flush); });
+      frame = requestAnimationFrame(flush);
     };
 
     const collect = (node) => {

@@ -47,20 +47,39 @@ export default function ExperiencePage() {
         </div>
       </section>
       <section className="section">
-        <div className="reasons-grid">
-          {reasons.map((r) => (
-            <div key={r.title} className="reason-card">
-              <div className="reason-img">
-                <img src={r.image} alt={r.title} loading="lazy" />
+        <div className="reason-grid icons">
+          {reasons.map((item) => (
+            <article className="reason" key={item.title}>
+              <img src={item.image} alt={item.title} loading="lazy" />
+              <div>
+                <h3>{item.title}</h3>
+                <p style={{ whiteSpace: 'pre-line' }}>
+                  {item.rich ? (
+                    <>
+                      Choosing a photographer isn’t about counting photos—it’s about the <em>craft</em> behind them.
+                      {'\n\n'}
+                      Two photographers may offer &quot;8 hours of coverage&quot; or “200 edited images,&quot; just as apples and oranges are both fruit. But bite in, and the difference is clear. What matters isn’t the quantity, but the <em>care, vision, and skill</em> shaping your gallery.
+                      {'\n'}
+                      So don’t just compare specs. Compare artistry. Because your memories deserve more than a checklist—they deserve <em>meaning</em>.
+                    </>
+                  ) : item.text}
+                </p>
               </div>
-              <div className="reason-body">
-                <h3>{r.title}</h3>
-                {r.rich ? (
-                  r.text.split('\n\n').map((para, i) => <p key={i}>{para}</p>)
-                ) : (
-                  <p>{r.text}</p>
-                )}
-              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="faq-board">
+        <h2>FAQ</h2>
+        <div className="faq-cols">
+          {[faqs.slice(0, 3), faqs.slice(3)].map((column) => (
+            <div key={column[0].q}>
+              {column.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
             </div>
           ))}
         </div>
@@ -71,18 +90,7 @@ export default function ExperiencePage() {
         subtitle="Available worldwide."
         cta="Say Hello"
       />
-      <section className="faq-wrap">
-        <h2>Frequently Asked Questions</h2>
-        <div className="faq-list">
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-      <QuickLinks current="experience" />
+      <QuickLinks />
     </article>
   );
 }

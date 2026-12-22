@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -6,38 +6,52 @@ export default function Filmstrip({ images = [], fit = 'cover' }) {
   const [index, setIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const thumbsRef = useRef(null);
+  const hasInteracted = useRef(false);
 
-  const go = (dir) => setIndex((i) => (i + dir + images.length) % images.length);
+  const go = useCallback(
+    (dir) => {
+      hasInteracted.current = true;
+      setIndex((i) => (i + dir + images.length) % images.length);
+    },
+    [images.length],
+  );
 
-  // Preload adjacent images (previous and next) so switching is instantaneous with 0 loading flicker
+  const selectIndex = useCallback((i) => {
+    hasInteracted.current = true;
+    setIndex(i);
+  }, []);
+
+  // Preload and pre-decode adjacent images so arrow-key / click switching is instantaneous
   useEffect(() => {
     if (!images.length) return;
     const preload = (url) => {
       if (!url) return;
       const img = new Image();
       img.src = url;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
     };
 
-    // Preload next 2 and previous 1
-    const nextIdx1 = (index + 1) % images.length;
-    const nextIdx2 = (index + 2) % images.length;
-    const prevIdx = (index - 1 + images.length) % images.length;
-
-    preload(images[nextIdx1]);
-    preload(images[nextIdx2]);
-    preload(images[prevIdx]);
+    for (let offset = -2; offset <= 3; offset += 1) {
+      if (offset === 0) continue;
+      const targetIdx = (index + offset + images.length) % images.length;
+      preload(images[targetIdx]);
+    }
   }, [index, images]);
 
-  // Keep active thumbnail centered in view
+  // Keep active thumbnail centered horizontally without scrolling the page vertically
   useEffect(() => {
-    if (!thumbsRef.current) return;
-    const activeThumb = thumbsRef.current.children[index];
-    if (activeThumb) {
-      activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    if (!hasInteracted.current) return;
+    const container = thumbsRef.current;
+    const activeThumb = container?.children[index];
+    if (container && activeThumb) {
+      const targetLeft = activeThumb.offsetLeft - container.clientWidth / 2 + activeThumb.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     }
   }, [index]);
 
-  // Keyboard navigation for arrow keys and escape
+  // Keyboard navigation for arrow keys, Home/End, and Escape
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Don't intercept if user is typing in form controls
@@ -59,17 +73,27 @@ export default function Filmstrip({ images = [], fit = 'cover' }) {
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         go(1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        selectIndex(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        selectIndex(images.length - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [images.length, isOpen]);
+  }, [images.length, isOpen, go, selectIndex]);
 
   if (!images.length) return null;
 
   return (
-    <section className={`film ${fit}`}>
+    <section
+      className={`film ${fit}`}
+      aria-roledescription="carousel"
+      aria-label="Photo gallery filmstrip — use left and right arrow keys to navigate"
+    >
       <button
         type="button"
         className="film-stage"
@@ -79,7 +103,7 @@ export default function Filmstrip({ images = [], fit = 'cover' }) {
         <img
           src={images[index]}
           alt={`Photo ${index + 1} of ${images.length}`}
-          fetchpriority="high"
+          fetchPriority="high"
           decoding="async"
         />
       </button>
@@ -90,7 +114,7 @@ export default function Filmstrip({ images = [], fit = 'cover' }) {
             key={src}
             type="button"
             className={i === index ? 'on' : ''}
-            onClick={() => setIndex(i)}
+            onClick={() => selectIndex(i)}
             aria-label={`Photo ${i + 1}`}
           >
             <img src={src} alt={`Thumbnail ${i + 1}`} loading="lazy" decoding="async" />
@@ -145,7 +169,7 @@ export default function Filmstrip({ images = [], fit = 'cover' }) {
             className="lightbox-content kk-lb-img"
             src={images[index]}
             alt={`Photo ${index + 1} fullscreen`}
-            fetchpriority="high"
+            fetchPriority="high"
             decoding="async"
             onClick={(e) => e.stopPropagation()}
           />

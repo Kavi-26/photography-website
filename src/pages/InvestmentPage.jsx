@@ -53,52 +53,62 @@ const faqs = [
   { q: 'VI. Are the wedding packages listed fixed, or can they be customized to fit our needs?', a: 'Great question! Our packages are totally flexible—think of them as a starting point. Want to add more hours, swap an album for a second shooter, or tweak something else? Just say the word, and we’ll make it happen. Your wedding, your way! 😊' },
 ];
 
+const links = [
+  { title: 'About', sub: 'get to know me', to: '/about' },
+  { title: 'Portfolio', sub: 'view my works', to: '/portfolio' },
+  { title: 'Contact Me', sub: 'get in touch', to: '/contact' },
+];
+
 export default function InvestmentPage() {
   return (
     <article className="page">
-      <section className="section">
-        <div className="center-copy prose">
-          <p className="eyebrow">WHAT DOES IT TAKE TO CRAFT AN IMPACTFUL MEMORY</p>
-          <h1 className="h1-lg">Preserving your story is the ultimate investment</h1>
-          <p>
-            Photography is an art. It takes time, heart, and dedication to produce the fine results that our work offers. It’s an investment in memories that will last a lifetime.
-          </p>
-        </div>
-      </section>
+      <CallToAction
+        image="/photos/Home/MAN00233-62819a04-2500.jpg"
+        title="Investment Details"
+        subtitle=""
+        cta=""
+        align="title"
+        position="100% 100%"
+      />
 
-      <section className="packages-row">
-        {packages.map((pkg) => (
-          <div key={pkg.title} className="package-col">
-            <div className="package-image">
-              <img src={pkg.image} alt={pkg.title} loading="lazy" />
+      <section className="section" id="packages">
+        <p className="eyebrow pack-kicker">Pricing Packages</p>
+        {packages.map((item, index) => (
+          <article className={`price-row ${index % 2 ? 'flip' : ''}`} key={item.title}>
+            <img src={item.image} alt={item.title} loading="lazy" />
+            <div>
+              <h2>{item.title}</h2>
+              <p className="stars">******</p>
+              <p style={{ whiteSpace: 'pre-line' }}>{item.text}</p>
             </div>
-            <h3>{pkg.title}</h3>
-            <p>{pkg.text}</p>
-          </div>
+          </article>
         ))}
       </section>
 
       <CallToAction
         image="/photos/Weddings/0E6A7670-15222cd6-2500.jpg"
-        title="We’d love to tell your story."
-        subtitle="Let’s make it unforgettable."
-        cta="GET IN TOUCH"
-        short
+        title="Are you ready for your Adventure? Let’s do it!"
+        subtitle=""
+        cta="Contact Me"
+        align="split"
+        position="99% 0%"
+        id="offer"
       />
 
-      <section className="faq-wrap">
-        <h2>Frequently Asked Questions</h2>
-        <div className="faq-list">
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
+      <section className="section" id="faq">
+        <div className="faq-sheet">
+          <h2>FAQ</h2>
+          <div className="faq-rule" />
+          {faqs.map((item) => (
+            <div className="faq-row" key={item.q}>
+              <h3>{item.q}</h3>
+              <p style={{ whiteSpace: 'pre-line' }}>{item.a}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <QuickLinks current="investment" />
+      <QuickLinks links={links} />
     </article>
   );
 }

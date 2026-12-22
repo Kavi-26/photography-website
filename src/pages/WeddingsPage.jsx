@@ -14,7 +14,7 @@ export default function WeddingsPage() {
           <p>From big vibrant Tamil weddings, to cozy, candlelit wedding ceremonies. Love is beautiful, and there are so many ways it can be captured, through a hug, a kiss, a stare, a wink. All I ask my clients is to trust me with their memories, and allow themselves to fully enjoy the day.</p>
         </div>
       </section>
-      <Filmstrip images={images} fit="wide" />
+      <Filmstrip images={images} fit="portrait" />
       <Quote
         quote="For it was not into my ear you whispered, but into my heart. It was not my lips you kissed, but my soul."
         source="Gabriel S."
